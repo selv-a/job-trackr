@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    pom.xml - Maven Project Object Model
+    =====================================
+    This is the "shopping list" for our Spring Boot project.
+    Maven reads this file and automatically DOWNLOADS all the libraries
+    (called "dependencies") we need. No manual JAR downloading needed!
+
+    Think of it like package.json in Node.js, or requirements.txt in Python.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        Spring Boot Parent POM
+        ======================
+        By setting this as the "parent", we inherit smart default
+        configurations from Spring Boot. It handles version compatibility
+        of all libraries for us automatically.
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.3</version>
+        <relativePath/>
+    </parent>
+
+    <!-- Our Project's Identity -->
+    <groupId>com.jobtrackr</groupId>       <!-- Company/organization namespace -->
+    <artifactId>jobtrackr-backend</artifactId>  <!-- The project's unique name -->
+    <version>0.0.1-SNAPSHOT</version>      <!-- Version of our app -->
+    <name>jobtrackr-backend</name>
+    <description>Backend API for JobTrackr application</description>
+
+    <!-- Java Version to use -->
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+
+    <!--
+        Dependencies Section
+        ====================
+        Each <dependency> block adds a library to our project.
+        Maven will download these from the internet automatically.
+    -->
+    <dependencies>
+
+        <!--
+            1. Spring Boot Web Starter
+            ==========================
+            Includes everything we need to build REST APIs:
+            - An embedded Tomcat web server (no separate server install needed!)
+            - Spring MVC (for @RestController, @GetMapping, etc.)
+            - Jackson (for converting Java objects to JSON automatically)
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!--
+            2. Spring Data JPA
+            ==================
+            Provides JPA (Java Persistence API) support.
+            This is what lets us use @Entity, @Id, @Repository, etc.
+            It also includes Hibernate (the actual JPA implementation).
+            With this, we write Java code and it generates SQL for us!
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!--
+            3. Spring Boot Security Starter
+            ================================
+            Provides security features. We'll use this for basic
+            authentication. It adds login/password security to our app.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!--
+            4. PostgreSQL JDBC Driver
+            =========================
+            This is the "translator" that lets Java talk to PostgreSQL.
+            Without this, Spring Boot wouldn't know HOW to connect to
+            a PostgreSQL database specifically.
+            'runtime' scope means it's only needed when the app is running,
+            not during compilation.
+        -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!--
+            5. Lombok
+            ==========
+            A magic library that REDUCES BOILERPLATE CODE.
+            Instead of writing getters, setters, constructors manually,
+            we just add annotations like @Getter, @Setter, @Data.
+            Lombok generates that repetitive code automatically at compile time.
+        -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!--
+            6. Spring Boot Test Starter
+            ============================
+            Provides tools for writing unit tests and integration tests.
+            Includes JUnit 5, Mockito, etc. Good for verifying our code works.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!--
+            7. Spring Security Test
+            =======================
+            Provides testing utilities specifically for Spring Security.
+            Needed to test secured endpoints without full auth flow.
+        -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <!--
+        Build Plugins
+        =============
+        Plugins enhance what Maven can do. This Spring Boot plugin
+        lets us run our app with `mvn spring-boot:run` and package
+        it into a single runnable JAR file.
+    -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Exclude Lombok from the final JAR since it's only needed at compile time -->
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

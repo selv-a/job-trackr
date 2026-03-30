@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<!--
+    dashboard.html - Main Dashboard Page
+    =====================================
+    This page shows the user's job applications in a responsive card grid.
+    It loads ONLY after a user has logged in (otherwise redirected to index.html).
+
+    FEATURES:
+    - Shows a summary stats bar (total, interviews, offers, rejections)
+    - Displays each job application as a card with status badge
+    - Allows adding, editing, and deleting applications
+    - Modal dialog for add/edit operations
+    - "Flag as Fake" toggle on each card
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JobTrackr Dashboard - Manage and track all your job applications.">
+    <title>JobTrackr | Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dashboard-page">
+
+    <!-- ============================================================
+         NAVBAR
+         Top navigation bar with user info and logout button
+         ============================================================ -->
+    <nav class="navbar" role="navigation" aria-label="Main navigation">
+        <div class="nav-brand">
+            <span class="nav-logo">📋</span>
+            <span class="nav-title">JobTrackr</span>
+        </div>
+        <div class="nav-right">
+            <span class="nav-greeting">Hello, <strong id="nav-username">User</strong> 👋</span>
+            <button id="logout-btn" class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- ============================================================
+         MAIN CONTENT
+         ============================================================ -->
+    <main class="main-content">
+
+        <!-- ── STATS BAR ── -->
+        <section class="stats-bar" aria-label="Application statistics">
+            <div class="stat-card" id="stat-total">
+                <div class="stat-number" id="count-total">0</div>
+                <div class="stat-label">Total Applied</div>
+            </div>
+            <div class="stat-card" id="stat-interview">
+                <div class="stat-number" id="count-interview">0</div>
+                <div class="stat-label">Interviews</div>
+            </div>
+            <div class="stat-card" id="stat-offer">
+                <div class="stat-number" id="count-offer">0</div>
+                <div class="stat-label">Offers</div>
+            </div>
+            <div class="stat-card" id="stat-rejected">
+                <div class="stat-number" id="count-rejected">0</div>
+                <div class="stat-label">Rejected</div>
+            </div>
+        </section>
+
+        <!-- ── PAGE HEADER + ADD BUTTON ── -->
+        <div class="page-header">
+            <div>
+                <h2 class="page-title">My Applications</h2>
+                <p class="page-subtitle">Track every application in one place</p>
+            </div>
+            <button id="add-btn" class="btn btn-primary" onclick="openAddModal()">
+                + Add Application
+            </button>
+        </div>
+
+        <!-- ── FILTER / SEARCH BAR ── -->
+        <div class="filter-bar">
+            <input
+                type="search"
+                id="search-input"
+                class="form-input search-input"
+                placeholder="🔍 Search by company or role..."
+                oninput="filterApplications()"
+                aria-label="Search applications">
+
+            <select id="status-filter" class="form-input filter-select" onchange="filterApplications()" aria-label="Filter by status">
+                <option value="">All Statuses</option>
+                <option value="APPLIED">Applied</option>
+                <option value="UNDER_REVIEW">Under Review</option>
+                <option value="INTERVIEW_SCHEDULED">Interview Scheduled</option>
+                <option value="OFFER_RECEIVED">Offer Received</option>
+                <option value="REJECTED">Rejected</option>
+                <option value="NOT_SELECTED">Not Selected</option>
+                <option value="WITHDRAWN">Withdrawn</option>
+            </select>
+        </div>
+
+        <!-- ── APPLICATION CARDS GRID ── -->
+        <section id="applications-grid" class="applications-grid" aria-label="Job applications list">
+            <!-- Cards are dynamically inserted here by dashboard.js -->
+        </section>
+
+        <!-- Empty state shown when no applications exist -->
+        <div id="empty-state" class="empty-state hidden">
+            <div class="empty-icon">📭</div>
+            <h3>No applications yet!</h3>
+            <p>Click <strong>"+ Add Application"</strong> to start tracking your first job application.</p>
+        </div>
+
+        <!-- Loading spinner -->
+        <div id="loading-state" class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading your applications...</p>
+        </div>
+
+    </main>
+
+    <!-- ============================================================
+         ADD / EDIT MODAL
+         A popup dialog form for adding or editing an application
+         ============================================================ -->
+    <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modal-title" class="modal-title">Add Application</h2>
+                <button class="modal-close" onclick="closeModal()" aria-label="Close modal">✕</button>
+            </div>
+
+            <form id="application-form" class="modal-form" novalidate>
+                <!-- Hidden field: stores the ID when editing an existing record -->
+                <input type="hidden" id="app-id">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="app-company" class="form-label">Company Name *</label>
+                        <input type="text" id="app-company" class="form-input" placeholder="e.g. Google, TCS, Infosys" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="app-role" class="form-label">Role / Position *</label>
+                        <input type="text" id="app-role" class="form-input" placeholder="e.g. Software Engineer" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="app-applied-date" class="form-label">Applied Date</label>
+                        <input type="date" id="app-applied-date" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="app-status" class="form-label">Status *</label>
+                        <select id="app-status" class="form-input" required>
+                            <option value="">-- Select Status --</option>
+                            <option value="APPLIED">Applied</option>
+                            <option value="UNDER_REVIEW">Under Review</option>
+                            <option value="INTERVIEW_SCHEDULED">Interview Scheduled</option>
+                            <option value="OFFER_RECEIVED">Offer Received 🎉</option>
+                            <option value="REJECTED">Rejected</option>
+                            <option value="NOT_SELECTED">Not Selected</option>
+                            <option value="WITHDRAWN">Withdrawn</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="app-interview-date" class="form-label">Interview Date <span class="optional-tag">(if scheduled)</span></label>
+                        <input type="date" id="app-interview-date" class="form-input">
+                    </div>
+                    <div class="form-group form-group--checkbox">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="app-fake" class="form-checkbox">
+                            <span class="checkbox-text">🚩 Flag as Fake / Consultancy Scam</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="app-notes" class="form-label">Notes <span class="optional-tag">(optional)</span></label>
+                    <textarea id="app-notes" class="form-input form-textarea" placeholder="e.g. Referral from John, Salary 8 LPA, Waiting for HR callback..."></textarea>
+                </div>
+
+                <!-- Error message area inside modal -->
+                <div id="modal-message" class="auth-message" role="alert" aria-live="polite"></div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                    <button type="submit" id="save-btn" class="btn btn-primary">Save Application</button>
+                </div>
+            </form>
+        </div>
+    </div><!-- end modal -->
+
+    <!-- ============================================================
+         DELETE CONFIRMATION MODAL
+         ============================================================ -->
+    <div id="delete-modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+        <div class="modal modal--small">
+            <div class="modal-header">
+                <h2 id="delete-modal-title" class="modal-title">Confirm Delete</h2>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this application? This cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeDeleteModal()">Cancel</button>
+                <button id="confirm-delete-btn" class="btn btn-danger">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

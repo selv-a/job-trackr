@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<!--
+    index.html - Login / Register Page
+    ===================================
+    This is the starting page of JobTrackr.
+    Users either log in (existing account) or register (new account).
+    On success, they are redirected to dashboard.html.
+
+    HOW IT WORKS:
+    1. User enters username + password, clicks Login or Register.
+    2. JavaScript in auth.js sends a fetch() POST request to the Spring Boot backend.
+    3. If successful, userId and username are saved to localStorage.
+    4. User is redirected to dashboard.html.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JobTrackr - Track all your job applications in one place. Login or register to get started.">
+    <title>JobTrackr | Login</title>
+
+    <!-- Google Fonts: Inter for a clean, modern look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page">
+
+    <!-- ============================================================
+         BACKGROUND DECORATION
+         Animated gradient blobs behind the card for a premium feel
+         ============================================================ -->
+    <div class="bg-blob bg-blob-1"></div>
+    <div class="bg-blob bg-blob-2"></div>
+
+    <!-- ============================================================
+         AUTH CARD
+         The centered login/register form card
+         ============================================================ -->
+    <div class="auth-container">
+
+        <!-- App Logo / Brand -->
+        <div class="auth-logo">
+            <div class="logo-icon">📋</div>
+            <h1 class="logo-text">JobTrackr</h1>
+            <p class="logo-tagline">Your personal job application tracker</p>
+        </div>
+
+        <!-- Tab Switcher: "Login" vs "Register" -->
+        <div class="auth-tabs" role="tablist">
+            <button
+                id="tab-login"
+                class="auth-tab active"
+                role="tab"
+                aria-selected="true"
+                aria-controls="panel-login"
+                onclick="switchTab('login')">
+                Login
+            </button>
+            <button
+                id="tab-register"
+                class="auth-tab"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel-register"
+                onclick="switchTab('register')">
+                Register
+            </button>
+        </div>
+
+        <!-- ==================== LOGIN PANEL ==================== -->
+        <div id="panel-login" class="auth-panel" role="tabpanel" aria-labelledby="tab-login">
+            <form id="login-form" novalidate>
+
+                <div class="form-group">
+                    <label for="login-username" class="form-label">Username</label>
+                    <input
+                        type="text"
+                        id="login-username"
+                        class="form-input"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password" class="form-label">Password</label>
+                    <div class="input-wrapper">
+                        <input
+                            type="password"
+                            id="login-password"
+                            class="form-input"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required>
+                        <button type="button" class="toggle-password" onclick="togglePassword('login-password', this)" aria-label="Toggle password visibility">👁</button>
+                    </div>
+                </div>
+
+                <!-- Error / Success message area -->
+                <div id="login-message" class="auth-message" role="alert" aria-live="polite"></div>
+
+                <button type="submit" id="login-btn" class="btn btn-primary btn-full">
+                    <span class="btn-text">Login</span>
+                    <span class="btn-spinner hidden">⟳</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- ==================== REGISTER PANEL ==================== -->
+        <div id="panel-register" class="auth-panel hidden" role="tabpanel" aria-labelledby="tab-register">
+            <form id="register-form" novalidate>
+
+                <div class="form-group">
+                    <label for="reg-username" class="form-label">Username</label>
+                    <input
+                        type="text"
+                        id="reg-username"
+                        class="form-input"
+                        placeholder="Choose a username"
+                        autocomplete="username"
+                        required
+                        minlength="3">
+                    <small class="form-hint">At least 3 characters, no spaces</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg-password" class="form-label">Password</label>
+                    <div class="input-wrapper">
+                        <input
+                            type="password"
+                            id="reg-password"
+                            class="form-input"
+                            placeholder="Choose a strong password"
+                            autocomplete="new-password"
+                            required
+                            minlength="6">
+                        <button type="button" class="toggle-password" onclick="togglePassword('reg-password', this)" aria-label="Toggle password visibility">👁</button>
+                    </div>
+                    <small class="form-hint">At least 6 characters</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg-confirm" class="form-label">Confirm Password</label>
+                    <input
+                        type="password"
+                        id="reg-confirm"
+                        class="form-input"
+                        placeholder="Repeat your password"
+                        autocomplete="new-password"
+                        required>
+                </div>
+
+                <!-- Error / Success message area -->
+                <div id="register-message" class="auth-message" role="alert" aria-live="polite"></div>
+
+                <button type="submit" id="register-btn" class="btn btn-primary btn-full">
+                    <span class="btn-text">Create Account</span>
+                    <span class="btn-spinner hidden">⟳</span>
+                </button>
+            </form>
+        </div>
+
+    </div><!-- end auth-container -->
+
+    <script src="js/auth.js"></script>
+</body>
+</html>

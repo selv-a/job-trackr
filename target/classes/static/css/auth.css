@@ -1,0 +1,175 @@
+/* =======================================================================
+   auth.css - Styles for index.html (Login / Register page)
+   =======================================================================
+   This file styles only the authentication page.
+   It assumes style.css has already been loaded.
+   ======================================================================= */
+
+
+/* ── BODY background for auth page ──────────────────────────────────── */
+.auth-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: var(--space-6);
+    position: relative;
+    overflow: hidden;
+}
+
+
+/* ── ANIMATED BACKGROUND BLOBS ──────────────────────────────────────── */
+/* These are blurred circles behind the card that create a "glow" effect */
+.bg-blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    pointer-events: none;  /* Don't interfere with clicks */
+    animation: float 8s ease-in-out infinite;
+}
+
+.bg-blob-1 {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, var(--color-primary), transparent);
+    top: -150px;
+    left: -150px;
+    animation-delay: 0s;
+}
+
+.bg-blob-2 {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, #a855f7, transparent);
+    bottom: -100px;
+    right: -100px;
+    animation-delay: 4s;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50%       { transform: translateY(-30px) scale(1.05); }
+}
+
+
+/* ── AUTH CARD ─────────────────────────────────────────────────────── */
+.auth-container {
+    width: 100%;
+    max-width: 440px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-8);
+    box-shadow: var(--shadow-lg), var(--shadow-glow);
+    position: relative;
+    z-index: 10;
+
+    /* Entrance animation */
+    animation: slideUp 0.5s ease both;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ── LOGO / BRAND SECTION ──────────────────────────────────────────── */
+.auth-logo {
+    text-align: center;
+    margin-bottom: var(--space-6);
+}
+
+.logo-icon {
+    font-size: 3rem;
+    margin-bottom: var(--space-2);
+    display: block;
+    animation: bounce 2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-6px); }
+}
+
+.logo-text {
+    font-size: var(--font-size-3xl);
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffffff, var(--color-primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: var(--space-1);
+}
+
+.logo-tagline {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+
+/* ── TAB SWITCHER ──────────────────────────────────────────────────── */
+.auth-tabs {
+    display: flex;
+    background: var(--color-surface-2);
+    border-radius: var(--radius-md);
+    padding: var(--space-1);
+    margin-bottom: var(--space-6);
+    gap: var(--space-1);
+}
+
+.auth-tab {
+    flex: 1;
+    padding: var(--space-3) var(--space-4);
+    border-radius: calc(var(--radius-md) - 2px);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+}
+
+.auth-tab.active {
+    background: var(--color-primary);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(108,99,255,0.4);
+}
+
+.auth-tab:not(.active):hover {
+    color: var(--text-primary);
+    background: rgba(255,255,255,0.05);
+}
+
+
+/* ── AUTH PANELS ──────────────────────────────────────────────────── */
+.auth-panel form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.auth-panel .form-group {
+    gap: var(--space-2);
+}
+
+/* Panel transition animation */
+.auth-panel {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ── RESPONSIVE ──────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+    .auth-container {
+        padding: var(--space-6);
+        border-radius: var(--radius-lg);
+    }
+}
